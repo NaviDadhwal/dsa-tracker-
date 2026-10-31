@@ -232,7 +232,10 @@ export const useTrackerStore = create((set, get) => {
     },
 
     deleteQuestion: (id) => {
+      let deletedTitle = '';
       set((state) => {
+        const target = state.questions.find((q) => q.id === id);
+        if (target) deletedTitle = target.question;
         const nextQuestions = state.questions.filter((q) => q.id !== id);
         const nextSelected = state.selectedQuestionIds.filter((item) => item !== id);
         const nextState = {
@@ -245,7 +248,7 @@ export const useTrackerStore = create((set, get) => {
 
       get().setToast({
         type: 'info',
-        message: 'Question deleted.'
+        message: deletedTitle ? `Deleted "${deletedTitle}".` : 'Question deleted.'
       });
     },
 

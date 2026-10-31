@@ -4,7 +4,7 @@ import { Button } from '@/components/common';
 import { useTrackerStore } from '@/store';
 
 
-export const BulkActionBar = ({ onBulkMarkDone }) => {
+export const BulkActionBar = ({ onBulkMarkDone, onBulkDelete }) => {
   const selectedIds = useTrackerStore((state) => state.selectedQuestionIds);
   const clearSelection = useTrackerStore((state) => state.clearSelection);
   const bulkDelete = useTrackerStore((state) => state.bulkDelete);
@@ -12,7 +12,9 @@ export const BulkActionBar = ({ onBulkMarkDone }) => {
   if (selectedIds.length === 0) return null;
 
   const handleDelete = () => {
-    if (window.confirm(`Are you sure you want to delete ${selectedIds.length} selected questions?`)) {
+    if (onBulkDelete) {
+      onBulkDelete();
+    } else if (window.confirm(`Are you sure you want to delete ${selectedIds.length} selected questions?`)) {
       bulkDelete(selectedIds);
     }
   };

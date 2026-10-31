@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Sparkles, Globe, ExternalLink } from 'lucide-react';
-import { Modal, Button, ConfidenceStars } from '@/components/common';
+import { Sparkles, Globe, ExternalLink, Trash2 } from 'lucide-react';
+import { Modal, Button, ConfidenceStars, DeleteConfirmModal } from '@/components/common';
 import {
   PREDEFINED_TOPICS,
   getTodayString,
@@ -16,6 +16,7 @@ import { useTrackerStore } from '@/store';
 export const AddQuestionModal = ({ isOpen, onClose, initialData = null }) => {
   const addQuestion = useTrackerStore((state) => state.addQuestion);
   const updateQuestion = useTrackerStore((state) => state.updateQuestion);
+  const deleteQuestion = useTrackerStore((state) => state.deleteQuestion);
   const gaps = useTrackerStore((state) => state.settings.revGaps);
   const defaultPlatformSetting = useTrackerStore(
     (state) => state.settings?.defaultPlatform || DEFAULT_PLATFORM
@@ -23,6 +24,7 @@ export const AddQuestionModal = ({ isOpen, onClose, initialData = null }) => {
 
   const [question, setQuestion] = useState('');
   const [platform, setPlatform] = useState(DEFAULT_PLATFORM);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [link, setLink] = useState('');
   const [topic, setTopic] = useState('Arrays');
   const [customTopic, setCustomTopic] = useState('');
@@ -412,15 +414,43 @@ export const AddQuestionModal = ({ isOpen, onClose, initialData = null }) => {
         </div>
 
         {/* Submit Actions */}
-        <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-border-subtle">
-          <Button variant="secondary" size="md" type="button" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button variant="primary" size="md" type="submit">
-            {initialData ? 'Save Changes' : 'Log Problem'}
-          </Button>
+        <div className={`flex items-center ${initialData ? 'justify-between' : 'justify-end'} gap-2.5 pt-3 border-t border-border-subtle`}>
+          {initialData ? (
+            <Button
+              variant="danger"
+              size="md"
+              type="button"
+              icon={Trash2}
+              onClick={() => setShowDeleteConfirm(true)}
+            >
+              Delete Problem
+            </Button>
+          ) : null}
+
+          <div className="flex items-center gap-2.5">
+            <Button variant="secondary" size="md" type="button" onClick={onClose}>
+              Cancel
+            </Button>
+            <Button variant="primary" size="md" type="submit">
+              {initialData ? 'Save Changes' : 'Log Problem'}
+            </Button>
+          </div>
         </div>
       </form>
+
+      {/* Delete Confirmation Modal for Existing Problem */}
+      {initialData && (
+        <DeleteConfirmModal
+          isOpen={showDeleteConfirm}
+          onClose={() => setShowDeleteConfirm(false)}
+          itemName={initialData.question}
+          onConfirm={() => {
+            deleteQuestion(initialData.id);
+            setShowDeleteConfirm(false);
+            onClose();
+          }}
+        />
+      )}
     </Modal>
   );
 };

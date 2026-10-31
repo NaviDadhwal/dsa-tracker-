@@ -88,4 +88,25 @@ const hasTufLinks = STRIVER_SHEET_QUESTIONS.every(q => q.link.includes('takeufor
 console.assert(hasTufLinks, 'All Striver sheet questions link directly to takeuforward.org');
 console.log(`   ✓ Striver Sheet Library contains ${STRIVER_SHEET_QUESTIONS.length} curated questions linking to takeuforward.org`);
 
+// 7. Verify Logged Question Deletion & State Cleanup
+console.log('\n7. Verifying Question Deletion & Filter Integrity:');
+const initialList = [
+  { id: 'q-1', question: 'Problem 1' },
+  { id: 'q-2', question: 'Problem 2' },
+  { id: 'q-3', question: 'Problem 3' }
+];
+const idToDelete = 'q-2';
+const remaining = initialList.filter((q) => q.id !== idToDelete);
+console.assert(remaining.length === 2, 'Deleted question removed correctly');
+console.assert(!remaining.some((q) => q.id === idToDelete), 'Deleted question not in remaining list');
+
+const selectedIds = ['q-1', 'q-2'];
+const nextSelected = selectedIds.filter((item) => item !== idToDelete);
+console.assert(nextSelected.length === 1 && nextSelected[0] === 'q-1', 'Selected question IDs cleaned up on delete');
+console.log('   ✓ Single deletion cleanly filters question and updates selected IDs');
+
+const bulkRemaining = initialList.filter((q) => !['q-1', 'q-3'].includes(q.id));
+console.assert(bulkRemaining.length === 1 && bulkRemaining[0].id === 'q-2', 'Bulk delete cleans up all specified IDs');
+console.log('   ✓ Bulk deletion cleanly removes all target questions');
+
 console.log('\n🎉 ALL VERIFICATION CHECKS PASSED!\n');

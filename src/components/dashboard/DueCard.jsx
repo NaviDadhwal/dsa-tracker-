@@ -1,13 +1,15 @@
 import React, { useState } from 'react';
-import { ExternalLink, ChevronDown, ChevronUp, CheckCircle, Clock } from 'lucide-react';
-import { Badge, Button, ConfidenceStars, PlatformBadge } from '@/components/common';
+import { ExternalLink, ChevronDown, ChevronUp, CheckCircle, Clock, Trash2 } from 'lucide-react';
+import { Badge, Button, ConfidenceStars, PlatformBadge, DeleteConfirmModal } from '@/components/common';
 import { useTrackerStore } from '@/store';
 import { formatDate, getPlatformActionTitle } from '@/utils';
 
 
 export const DueCard = ({ question, onMarkDone }) => {
   const [showNotes, setShowNotes] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
   const updateQuestion = useTrackerStore((state) => state.updateQuestion);
+  const deleteQuestion = useTrackerStore((state) => state.deleteQuestion);
 
   const handleConfidenceChange = (newRating) => {
     updateQuestion(question.id, { confidence: newRating });
@@ -80,14 +82,23 @@ export const DueCard = ({ question, onMarkDone }) => {
             />
           </div>
 
-          <Button
-            onClick={() => onMarkDone(question)}
-            size="sm"
-            icon={CheckCircle}
-            className="whitespace-nowrap font-semibold"
-          >
-            Mark Done
-          </Button>
+          <div className="flex items-center gap-1.5">
+            <Button
+              onClick={() => onMarkDone(question)}
+              size="sm"
+              icon={CheckCircle}
+              className="whitespace-nowrap font-semibold"
+            >
+              Mark Done
+            </Button>
+            <button
+              onClick={() => setShowDeleteModal(true)}
+              className="p-1.5 text-text-muted hover:text-status-danger hover:bg-bg-elevated rounded-md transition-colors border border-transparent hover:border-status-danger/20"
+              title="Delete Question"
+            >
+              <Trash2 size={15} />
+            </button>
+          </div>
         </div>
       </div>
 
@@ -109,6 +120,17 @@ export const DueCard = ({ question, onMarkDone }) => {
           )}
         </div>
       )}
+
+      {/* Delete Confirmation Modal */}
+      <DeleteConfirmModal
+        isOpen={showDeleteModal}
+        onClose={() => setShowDeleteModal(false)}
+        itemName={question.question}
+        onConfirm={() => {
+          deleteQuestion(question.id);
+          setShowDeleteModal(false);
+        }}
+      />
     </div>
   );
 };

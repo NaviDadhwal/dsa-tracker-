@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowUpDown, HelpCircle, Plus } from 'lucide-react';
 import { QuestionRow, QuestionFilters, BulkActionBar } from '@/components/questions';
-import { Button } from '@/components/common';
+import { Button, DeleteConfirmModal } from '@/components/common';
 import { MarkDoneModal } from '@/components/dashboard';
 import { useEvaluatedQuestions, useTrackerStore } from '@/store';
 
@@ -10,6 +10,8 @@ export const QuestionTable = ({ onOpenAddModal, onEditQuestion }) => {
   const [sortField, setSortField] = useState('dateSolved');
   const [sortAsc, setSortAsc] = useState(false);
   const [selectedQuestionForDone, setSelectedQuestionForDone] = useState(null);
+  const [questionToDelete, setQuestionToDelete] = useState(null);
+  const [isBulkDeleting, setIsBulkDeleting] = useState(false);
 
   const questions = useEvaluatedQuestions();
   const searchQuery = useTrackerStore((state) => state.searchQuery);
@@ -21,6 +23,8 @@ export const QuestionTable = ({ onOpenAddModal, onEditQuestion }) => {
   const selectAll = useTrackerStore((state) => state.selectAllQuestions);
   const clearSelection = useTrackerStore((state) => state.clearSelection);
   const bulkMarkDone = useTrackerStore((state) => state.bulkMarkDone);
+  const bulkDelete = useTrackerStore((state) => state.bulkDelete);
+  const deleteQuestion = useTrackerStore((state) => state.deleteQuestion);
 
   // Filter pipeline
   const filtered = questions.filter((q) => {
@@ -118,6 +122,7 @@ export const QuestionTable = ({ onOpenAddModal, onEditQuestion }) => {
         onBulkMarkDone={(ids) => {
           bulkMarkDone(ids);
         }}
+        onBulkDelete={() => setIsBulkDeleting(true)}
       />
 
       {/* Table Container */}
@@ -186,6 +191,7 @@ export const QuestionTable = ({ onOpenAddModal, onEditQuestion }) => {
                     index={idx}
                     onEdit={onEditQuestion}
                     onMarkDone={(q) => setSelectedQuestionForDone(q)}
+                    onDelete={(q) => setQuestionToDelete(q)}
                   />
                 ))
               ) : (
@@ -216,6 +222,32 @@ export const QuestionTable = ({ onOpenAddModal, onEditQuestion }) => {
         isOpen={!!selectedQuestionForDone}
         onClose={() => setSelectedQuestionForDone(null)}
         question={selectedQuestionForDone}
+      />
+
+      {/* Delete Single Question Confirmation Modal */}
+      <DeleteConfirmModal
+        isOpen={!!questionToDelete}
+        onClose={() => setQuestionToDelete(null)}
+        itemName={questionToDelete?.question || ''}
+        onConfirm={() => {
+          if (questionToDelete) {
+            deleteQuestion(questionToDelete.id);
+            setQuestionToDelete(null);
+          }
+        }}
+      />
+
+      {/* Bulk Delete Confirmation Modal */}
+      <DeleteConfirmModal
+        isOpen={isBulkDeleting}
+        onClose={() => setIsBulkDeleting(false)}
+        title="Delete Selected Problems"
+        confirmText={`Delete ${selectedIds.length} Problems`}
+        message={`Are you sure you want to delete all ${selectedIds.length} selected questions? This will wipe their retention schedules and notes.`}
+        onConfirm={() => {
+          bulkDelete(selectedIds);
+          setIsBulkDeleting(false);
+        }}
       />
     </div>
   );

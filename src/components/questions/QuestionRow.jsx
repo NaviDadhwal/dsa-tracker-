@@ -9,7 +9,8 @@ export const QuestionRow = ({
   question,
   index,
   onEdit,
-  onMarkDone
+  onMarkDone,
+  onDelete
 }) => {
   const selectedIds = useTrackerStore((state) => state.selectedQuestionIds);
   const toggleSelect = useTrackerStore((state) => state.toggleSelectQuestion);
@@ -18,7 +19,9 @@ export const QuestionRow = ({
   const isSelected = selectedIds.includes(question.id);
 
   const handleDelete = () => {
-    if (window.confirm(`Delete question "${question.question}"?`)) {
+    if (onDelete) {
+      onDelete(question);
+    } else {
       deleteQuestion(question.id);
     }
   };
